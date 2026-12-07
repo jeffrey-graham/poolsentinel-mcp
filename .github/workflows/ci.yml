@@ -1,0 +1,52 @@
+name: PoolSentinel MCP CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run unit, ML parity, MCP protocol & static security suite
+        run: node --test tests/*.test.mjs
+
+      - name: Verify autonomous agent CLI demo (offline snapshot mode)
+        run: node src/agent.mjs --demo
+
+      - name: Verify MCP HTTP server & JSON-RPC 2.0 roundtrip
+        run: |
+          node -e '
+            import("./src/engine.mjs").then(async ({ PoolSentinelEngine }) => {
+              const { startHttpServer } = await import("./src/mcp_server.mjs");
+              const engine = new PoolSentinelEngine();
+              const server = startHttpServer(engine, 18787, "127.0.0.1");
+              try {
+                const h = await fetch("http://127.0.0.1:18787/api/health").then((r) => r.json());
+                if (h.status !== "ok" || h.pools_loaded < 100) throw new Error("Health check failed");
+                const rpc = await fetch("http://127.0.0.1:18787/mcp", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" })
+                }).then((r) => r.json());
+                if (rpc.result.tools.length !== 6) throw new Error("Expected 6 MCP tools");
+                console.log("HTTP/MCP roundtrip PASS:", h.pools_loaded, "pools,", rpc.result.tools.length, "tools");
+              } finally {
+                server.close();
+              }
+            });
+          '

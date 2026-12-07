@@ -1,0 +1,19 @@
+# Dependencies & local caches
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Secrets & environment variables — NEVER commit API keys
+.env
+.env.*
+*.key
+*.pem
+
+# Heavy raw media / local scratch captures
+*.mp4
+*.mov
+*.webm
+*.png
+*.log
+/tmp/

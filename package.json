@@ -1,0 +1,29 @@
+{
+  "name": "poolsentinel-mcp",
+  "version": "1.0.0",
+  "description": "Autonomous grounded Solana pre-trade firewall, token due-diligence agent, and Model Context Protocol (MCP) server powered by CoinGecko Analyst API, live Solana Mainnet RPC, and a 5-fold GroupKFold 3-paradigm ML execution-hazard ensemble.",
+  "type": "module",
+  "main": "src/mcp_server.mjs",
+  "bin": {
+    "poolsentinel": "src/agent.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "demo": "node src/agent.mjs --demo",
+    "mcp": "node src/mcp_server.mjs",
+    "serve": "node src/mcp_server.mjs --http --port 8787",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "solana",
+    "coingecko",
+    "mcp",
+    "ai-agent",
+    "defi",
+    "risk-firewall",
+    "machine-learning"
+  ],
+  "license": "MIT"
+}

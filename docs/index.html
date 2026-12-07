@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PoolSentinel MCP — Grounded Solana Pre-Trade Firewall &amp; ML Agent</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">PS</div>
+          <div>
+            <div class="brand-title">PoolSentinel MCP</div>
+            <div class="brand-sub">Autonomous Solana Pre-Trade Firewall, Token Due-Diligence &amp; ML Hazard Agent</div>
+          </div>
+        </div>
+        <div class="status-pills">
+          <span id="pill-mode" class="pill pill-live">Booting…</span>
+          <span id="pill-slot" class="pill">Solana Slot —</span>
+          <span id="pill-auc" class="pill pill-cg">OOF ROC-AUC —</span>
+          <span class="pill pill-cg">Data by CoinGecko</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="kpi-grid" aria-label="Agent Telemetry">
+        <div class="kpi-card">
+          <div class="kpi-label">Pools Grounded</div>
+          <div id="kpi-pools" class="kpi-val">—</div>
+          <div id="kpi-pools-sub" class="kpi-sub">CoinGecko Analyst + RPC</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Phantom TVL Traps Blocked</div>
+          <div id="kpi-spam" class="kpi-val">—</div>
+          <div class="kpi-sub">Multi-billion CLMM spoofs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Solana RPC Mints Audited</div>
+          <div id="kpi-rpc" class="kpi-val">—</div>
+          <div id="kpi-rpc-sub" class="kpi-sub">Mint &amp; Freeze authority checks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Unseen-Pool ML ROC-AUC</div>
+          <div id="kpi-roc" class="kpi-val">—</div>
+          <div id="kpi-roc-sub" class="kpi-sub">5-fold GroupKFold (zero leak)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">MCP Agent Tools</div>
+          <div class="kpi-val">6 Tools</div>
+          <div class="kpi-sub">stdio + HTTP JSON-RPC 2.0</div>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="scout" type="button">1. Autonomous Pool Scout</button>
+        <button class="tab-btn" data-tab="firewall" type="button">2. Pre-Trade Swap Firewall</button>
+        <button class="tab-btn" data-tab="memo" type="button">3. Grounded Due-Diligence Memo</button>
+        <button class="tab-btn" data-tab="wallet" type="button">4. Live Solana Wallet Auditor</button>
+        <button class="tab-btn" data-tab="mcp" type="button">5. ML Transparency &amp; MCP Setup</button>
+      </nav>
+
+      <!-- TAB 1: AUTONOMOUS POOL SCOUT -->
+      <section id="panel-scout" class="panel active">
+        <div class="card">
+          <h2 class="card-title">
+            <span>Autonomous Solana Pool Scout &amp; Spam-TVL Interceptor</span>
+            <span id="scout-count-badge" class="badge badge-neutral">—</span>
+          </h2>
+          <p class="card-desc">
+            Screens live Solana DEX pools from CoinGecko Analyst endpoints (megafilter, trending_pools, new_pools, top_holders, trades, hourly OHLCV) fused with live Solana Mainnet RPC 82-byte SPL / Token-2022 mint verification. Click any pool row to open its swap firewall &amp; grounded memo.
+          </p>
+          <div class="chip-bar" id="scout-chips">
+            <button class="chip active" data-filter="all" type="button">All Pools</button>
+            <button class="chip" data-filter="allow" type="button">Approved Safe</button>
+            <button class="chip" data-filter="spam" type="button">Phantom Spam TVL Traps</button>
+            <button class="chip" data-filter="highrisk" type="button">High ML Crash Risk (&ge;55%)</button>
+            <button class="chip" data-filter="auth" type="button">Active Mint/Freeze Authority</button>
+          </div>
+          <div class="controls-row">
+            <div class="field field-wide">
+              <label for="scout-search">Filter Symbol / Pool / Mint</label>
+              <input id="scout-search" type="text" placeholder="Search SOL, JLP, SPCX, Raydium, mint pubkey..." />
+            </div>
+            <div class="field">
+              <label for="scout-sort">Sort By</label>
+              <select id="scout-sort">
+                <option value="verdict_vol" selected>Recommended (Safe + 24h Vol)</option>
+                <option value="risk_asc">Lowest ML Risk First</option>
+                <option value="risk_desc">Highest ML Risk First</option>
+                <option value="vol_desc">Highest 24h Volume</option>
+                <option value="res_desc">Highest Reported Reserve</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pool / Pair</th>
+                  <th>DEX</th>
+                  <th>Verdict</th>
+                  <th class="num">ML 24h Crash</th>
+                  <th class="num">Reserve USD</th>
+                  <th class="num">24h Vol USD</th>
+                  <th class="num">24h %</th>
+                  <th class="num">Max Safe Swap</th>
+                  <th>Solana RPC Auth</th>
+                </tr>
+              </thead>
+              <tbody id="scout-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PRE-TRADE SWAP FIREWALL -->
+      <section id="panel-firewall" class="panel">
+        <div class="card">
+          <h2 class="card-title">Interactive Pre-Trade Swap Firewall (Pure-JS ML + Hard Invariants)</h2>
+          <p class="card-desc">
+            Before an autonomous Solana agent signs a swap, PoolSentinel verifies the router quote against CoinGecko onchain &amp; CEX reference prices, estimates constant-product price impact, inspects Solana RPC mint/freeze authorities, and evaluates 24h drawdown risk via our 3-paradigm ML ensemble.
+          </p>
+          <div class="chip-bar" id="fw-presets">
+            <button class="chip" data-preset="safe_sol" type="button">Preset: Healthy SOL Swap ($2,500)</button>
+            <button class="chip" data-preset="bad_quote" type="button">Preset: +9.5% Bad Router Quote Trap</button>
+            <button class="chip" data-preset="spam_tvl" type="button">Preset: $9.8B Fake SPCX Spam-TVL Trap</button>
+            <button class="chip" data-preset="oversize" type="button">Preset: Oversized Slippage Cap ($250K)</button>
+          </div>
+          <div class="controls-row">
+            <div class="field field-wide">
+              <label for="fw-pool">Target Solana Pool</label>
+              <select id="fw-pool"></select>
+            </div>
+            <div class="field">
+              <label for="fw-size">Trade Size (USD)</label>
+              <input id="fw-size" type="number" min="1" step="100" value="2500" />
+            </div>
+            <div class="field">
+              <label for="fw-quote">Router Quoted Price (USD, opt.)</label>
+              <input id="fw-quote" type="number" step="any" placeholder="Leave blank = spot" />
+            </div>
+            <div class="field">
+              <label for="fw-slip">Max Slippage (%)</label>
+              <input id="fw-slip" type="number" step="0.25" value="2.0" />
+            </div>
+            <button id="fw-run" class="btn" type="button">Evaluate Firewall</button>
+          </div>
+          <div id="fw-output"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: GROUNDED DUE-DILIGENCE MEMO -->
+      <section id="panel-memo" class="panel">
+        <div class="two-col">
+          <div class="card">
+            <h2 class="card-title">Grounded Due-Diligence &amp; "Why Did It Move?" Dossier</h2>
+            <p class="card-desc">Every figure below links verbatim to CoinGecko Analyst API &amp; Solana Mainnet RPC SHA-256 response digests — zero LLM hallucination.</p>
+            <div class="controls-row">
+              <div class="field field-wide">
+                <label for="memo-pool">Inspect Token / Pool</label>
+                <select id="memo-pool"></select>
+              </div>
+            </div>
+            <pre id="memo-text" class="code-block">Select a pool to render grounded dossier…</pre>
+          </div>
+          <div class="card">
+            <h2 class="card-title">ML Ensemble Breakdown &amp; Provenance Ledger</h2>
+            <div id="memo-breakdown"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LIVE SOLANA WALLET AUDITOR -->
+      <section id="panel-wallet" class="panel">
+        <div class="card">
+          <h2 class="card-title">Live Solana Mainnet RPC Wallet &amp; DAO Treasury Policy Auditor</h2>
+          <p class="card-desc">
+            Queries live Solana Mainnet RPC directly from your browser (getBalance + getTokenAccountsByOwner for SPL &amp; Token-2022), prices holdings with CoinGecko data, flags stablecoin runway &amp; single-token concentration breaches, and drafts a firewall-guarded rebalance plan.
+          </p>
+          <div class="chip-bar" id="wallet-presets">
+            <button class="chip" data-wallet="5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9" type="button">Preset: Public Exchange Hot Wallet</button>
+            <button class="chip" data-wallet="JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4" type="button">Preset: Jupiter Program Address</button>
+          </div>
+          <div class="controls-row">
+            <div class="field field-wide">
+              <label for="wallet-pubkey">Solana Public Key (Base58)</label>
+              <input id="wallet-pubkey" type="text" value="5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9" />
+            </div>
+            <div class="field">
+              <label for="wallet-cap">Max Single-Token (%)</label>
+              <input id="wallet-cap" type="number" value="40" min="5" max="100" />
+            </div>
+            <div class="field">
+              <label for="wallet-stable">Min Stablecoin (%)</label>
+              <input id="wallet-stable" type="number" value="20" min="0" max="100" />
+            </div>
+            <div class="field">
+              <label for="wallet-rpc">Custom RPC URL (opt.)</label>
+              <input id="wallet-rpc" type="text" placeholder="Default: publicnode.com" />
+            </div>
+            <button id="wallet-run" class="btn" type="button">Audit On-Chain Now</button>
+          </div>
+          <div id="wallet-output"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ML TRANSPARENCY & MCP SETUP -->
+      <section id="panel-mcp" class="panel">
+        <div class="two-col">
+          <div class="card">
+            <h2 class="card-title">Unseen-Pool 5-Fold GroupKFold Benchmarks</h2>
+            <p class="card-desc">
+              Trained strictly causally on hourly CoinGecko Analyst OHLCV + Top Holders + Solana RPC authorities (5,902 samples across 104 pools; every validation pool is 100% unseen during training). Pure-JSON weights (75.8 KB) run identically in Node.js and browser with max JS-vs-Python drift &le; 1e-6.
+            </p>
+            <div id="ml-metrics-box"></div>
+            <h3 style="margin:16px 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Top LightGBM Gain Features</h3>
+            <div id="ml-importance-bars"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Plug PoolSentinel MCP into Claude Desktop / Cursor / Agents</h2>
+            <p class="card-desc">Zero external npm dependencies (Node.js &ge; 20). Exposes 6 MCP JSON-RPC 2.0 tools, 2 resources, and 1 workflow prompt over stdio or HTTP.</p>
+            <pre id="mcp-config-snippet" class="code-block"></pre>
+            <h3 style="margin:16px 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">CLI Quickstart</h3>
+            <pre class="code-block">git clone https://github.com/jeffrey-graham/poolsentinel-mcp.git
+cd poolsentinel-mcp
+npm test
+node src/agent.mjs --demo
+node src/agent.mjs --simulate SOL --size 2500
+COINGECKO_API_KEY="CG-..." node src/mcp_server.mjs --http --port 8787</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>PoolSentinel MCP &mdash; Built for CoinGecko &times; Superteam Long Tail (AI Agents Track). Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a> &amp; Solana Mainnet RPC.</div>
+      <div><a href="https://github.com/jeffrey-graham/poolsentinel-mcp" target="_blank" rel="noopener">GitHub Repository</a> &middot; Zero-Dependency Node.js + Pure-JS ML</div>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
